@@ -75,8 +75,13 @@
 
 .book {
   position: relative;
+  width: min(440px, calc(100vw - 140px));
   transform-style: preserve-3d;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.book.book-open {
+  width: min(1120px, calc(100vw - 180px));
 }
 
 /* ==========================================
@@ -118,6 +123,13 @@
   transition: transform 180ms steps(3, end), background-color 180ms steps(3, end), border-color 180ms steps(3, end), box-shadow 180ms steps(3, end);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
   min-width: 120px;
+  animation: bookmark-in 240ms steps(3, end) backwards;
+  animation-delay: calc(var(--bm-index, 0) * 45ms);
+}
+
+@keyframes bookmark-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 /* Stair-step lengths */
@@ -179,17 +191,20 @@
    CLOSED COVER
    ========================================== */
 .book-cover {
-  width: min(440px, calc(100vw - 140px));
-  min-height: 600px;
-  transition: opacity 340ms ease, transform 360ms ease;
+  width: 100%;
+  min-height: clamp(480px, calc(100vh - 110px), 600px);
+  transition: opacity 320ms steps(4, end), transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
   transform-origin: center center;
 }
 
 .book-cover.is-hidden {
   position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   opacity: 0;
   pointer-events: none;
-  transform: rotateY(-18deg) scale(0.96) translateX(-20px);
+  transform: rotateY(-18deg) scale(0.96);
 }
 
 .book-closed .book-cover {
@@ -199,7 +214,7 @@
 
 .book-cover-leather {
   position: relative;
-  min-height: 600px;
+  min-height: clamp(480px, calc(100vh - 110px), 600px);
   background: var(--leather-black);
   border: 3px solid #3a2328;
   box-shadow:
@@ -259,7 +274,7 @@
 .cover-inner-frame {
   position: relative;
   z-index: 2;
-  min-height: 560px;
+  min-height: clamp(440px, calc(100vh - 150px), 560px);
   border: 1px solid #4a2d30;
   padding: 28px 28px 24px 24px;
   display: flex;
@@ -345,7 +360,12 @@
 .crest-svg {
   width: 160px;
   height: 160px;
-  filter: drop-shadow(0 0 0 transparent);
+  animation: crest-glow 3.6s steps(2, end) infinite;
+}
+
+@keyframes crest-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 8px rgba(181, 46, 50, 0.3)); }
 }
 
 .cover-subtitle-zh {
@@ -420,24 +440,27 @@
    ========================================== */
 .book-spread {
   position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(1120px, calc(100vw - 180px));
   opacity: 0;
   pointer-events: none;
-  transform: rotateY(16deg) scale(0.98);
+  transform: translateX(-50%) rotateY(16deg) scale(0.98);
   transform-origin: left center;
-  transition: opacity 360ms ease, transform 380ms ease;
+  transition: opacity 320ms steps(4, end), transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .book-spread.is-visible {
   position: relative;
   opacity: 1;
   pointer-events: auto;
-  transform: rotateY(0deg) scale(1);
+  transform: translateX(-50%) rotateY(0deg) scale(1);
 }
 
 .spread-frame {
   position: relative;
-  width: min(1120px, calc(100vw - 180px));
-  min-height: min(700px, calc(100vh - 140px));
+  width: 100%;
+  min-height: clamp(420px, calc(100vh - 140px), 700px);
   background: #161112;
   border: 3px solid #3a2328;
   box-shadow:
@@ -482,11 +505,21 @@
 
 .spread-pages {
   position: relative;
+  min-height: clamp(380px, calc(100vh - 160px), 680px);
+  z-index: 1;
+}
+
+.page-flip {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  min-height: min(680px, calc(100vh - 160px));
-  z-index: 1;
+  transform-origin: left center;
+  animation: page-turn-in 240ms steps(3, end) both;
+}
+
+@keyframes page-turn-in {
+  from { opacity: 0; transform: translateX(10px) rotateY(3deg); }
+  to { opacity: 1; transform: translateX(0) rotateY(0deg); }
 }
 
 /* ==========================================
@@ -498,7 +531,9 @@
   padding: clamp(20px, 2.6vw, 36px);
   position: relative;
   overflow: auto;
-  max-height: calc(100vh - 160px);
+  max-height: clamp(360px, calc(100vh - 160px), 680px);
+  scrollbar-gutter: stable;
+  overflow-wrap: break-word;
 }
 .page-left {
   border-right: 1px solid #120d0e;
@@ -689,6 +724,10 @@
 .project-card:hover {
   border-color: #6a3a3d;
   background: rgba(89, 28, 32, 0.12);
+  transform: translate(-1px, -1px);
+}
+.project-card:active {
+  transform: translate(1px, 1px);
 }
 .project-card.is-active {
   border-color: var(--crest-red);
@@ -1422,6 +1461,7 @@
 .index-hint-arrow {
   color: var(--crest-red);
   font-size: 12px;
+  transition: transform 120ms steps(2, end);
 }
 
 .site-footer {
@@ -1545,11 +1585,12 @@
    RESPONSIVE
    ========================================== */
 @media (max-width: 1100px) {
-  .spread-frame {
+  .book.book-open,
+  .book-spread {
     width: min(1040px, calc(100vw - 80px));
   }
   .desktop-bookmarks {
-    right: -20px;
+    right: -8px;
   }
   .bookmark-label { font-size: 10px; }
   .bookmark-workbench { width: 122px; }
@@ -1562,6 +1603,11 @@
 @media (max-width: 900px) {
   .mobile-nav {
     display: block;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   }
 
   .desktop-bookmarks {
@@ -1583,7 +1629,9 @@
     perspective: none;
   }
 
-  .book {
+  .book,
+  .book.book-open,
+  .book-spread {
     width: 100%;
   }
 
@@ -1637,8 +1685,10 @@
     display: none;
   }
   .spread-pages {
-    grid-template-columns: 1fr;
     min-height: auto;
+  }
+  .page-flip {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
   .page {
@@ -1729,22 +1779,63 @@
   .cover-title {
     font-size: 24px;
   }
+  .cover-kicker {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    margin-left: 0.22em;
+  }
+  .cover-author {
+    letter-spacing: 0.1em;
+  }
+  .cover-crest-wrap {
+    padding: 6px;
+  }
   .page {
     padding: 16px 12px;
   }
 }
 
-/* ==========================================
-   REDUCED MOTION
-   ========================================== */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+@media (max-height: 700px) and (min-width: 901px) {
+  .stage {
+    padding: 10px 24px 8px;
+  }
+  .book-cover,
+  .book-cover-leather {
+    min-height: 420px;
+  }
+  .cover-inner-frame {
+    min-height: 400px;
+    padding: 16px 20px 14px 18px;
+  }
+  .cover-top-rule {
+    margin-bottom: 12px;
+  }
+  .cover-title {
+    margin-bottom: 10px;
+  }
+  .cover-subtitle-zh {
+    margin-bottom: 8px;
+  }
+  .cover-subtitle {
+    margin-bottom: 10px;
+  }
+  .cover-author-block {
+    margin-bottom: 8px;
+  }
+  .cover-crest-wrap {
+    margin: 2px 0 10px;
+    padding: 4px;
+  }
+  .crest-svg {
+    width: 100px;
+    height: 100px;
+  }
+  .index-hint-wrap {
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .site-footer {
+    padding: 6px 24px 10px;
   }
 }
 /* ==========================================
@@ -1770,10 +1861,20 @@
   background: rgba(33, 23, 25, 0.5);
   transition: transform 120ms steps(2, end), border-color 120ms steps(2, end), color 120ms steps(2, end);
 }
-.index-enter:hover {
+.index-enter:hover,
+.index-enter:focus-visible {
   color: var(--text-white);
   border-color: var(--crest-red);
   transform: translateY(-1px);
+}
+.index-enter:active {
+  transform: translateY(1px);
+}
+.index-enter:hover .index-hint-arrow:first-child {
+  transform: translateX(-3px);
+}
+.index-enter:hover .index-hint-arrow:last-child {
+  transform: translateX(3px);
 }
 .index-hint-sub {
   font-size: 11px;
@@ -1878,6 +1979,7 @@
   transition: border-color 180ms steps(2, end), background-color 180ms steps(2, end);
 }
 .research-card:hover { border-color: #6a3a3d; background: rgba(89, 28, 32, 0.12); }
+.research-card:active { transform: translate(1px, 1px); }
 .research-card.is-active { border-color: var(--crest-red); background: rgba(89, 28, 32, 0.16); box-shadow: inset 3px 0 0 var(--crest-red); }
 .research-card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
 .research-area { font-size: 9px; color: var(--bronze); letter-spacing: 0.08em; line-height: 1.6; }
@@ -1892,6 +1994,7 @@
    ========================================== */
 .archive-card-select { cursor: pointer; text-align: left; width: 100%; display: block; transition: border-color 180ms steps(2,end), background-color 180ms steps(2,end); }
 .archive-card-select:hover { border-color: #6a3a3d; }
+.archive-card-select:active { transform: translate(1px, 1px); }
 .archive-card-select.is-active { border-color: var(--crest-red); box-shadow: inset 3px 0 0 var(--crest-red); background: rgba(89,28,32,0.14); }
 .oss-profile-link { margin-top: 16px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .oss-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
@@ -1905,9 +2008,12 @@
   background: transparent; border: none; cursor: pointer;
 }
 .timeline-item:last-child { padding-bottom: 0; }
+.timeline-item:focus-visible { outline: 2px solid var(--highlight-red); outline-offset: 2px; }
+.timeline-item:active .timeline-marker { transform: translate(1px, 1px); }
 .timeline-marker {
   width: 12px; height: 12px; margin-top: 4px; flex-shrink: 0;
   background: #3a2a2c; border: 2px solid #6a3a3d; box-shadow: 0 0 0 2px #1a1416;
+  transition: background-color 120ms steps(2, end), border-color 120ms steps(2, end), transform 120ms steps(2, end);
 }
 .timeline-item.is-active .timeline-marker { background: var(--crest-red); border-color: var(--highlight-red); }
 .timeline-item:not(:last-child) .timeline-content { border-bottom: 1px dashed #33282a; padding-bottom: 16px; }
@@ -1922,4 +2028,19 @@
 /* mobile adjustments for new elements */
 @media (max-width: 900px) {
   .index-hint-wrap { margin-top: 14px; }
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

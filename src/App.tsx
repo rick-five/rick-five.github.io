@@ -11,6 +11,16 @@ import { DevLogPage } from './pages/DevLogPage';
 
 const ROUTES = ['/workbench', '/projects', '/research', '/opensource', '/logs'] as const;
 
+function ScrollReset() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function KeyboardNav() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,6 +28,7 @@ function KeyboardNav() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+      if (e.isComposing || e.repeat || e.keyCode === 229) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       const target = e.target as HTMLElement | null;
@@ -50,6 +61,7 @@ function KeyboardNav() {
 function RoutedApp() {
   return (
     <>
+      <ScrollReset />
       <KeyboardNav />
       <Routes>
         <Route element={<GrimoireShell />}>

@@ -123,7 +123,7 @@ function GenericArchitecture({ project }: { project: Project }) {
 }
 
 export function ProjectsPage() {
-  const [selectedId, setSelectedId] = useState<string>(projects[0].id);
+  const [selectedId, setSelectedId] = useState<string>(projects[0]?.id ?? '');
   const selected = projects.find((p) => p.id === selectedId) ?? projects[0];
 
   return (
@@ -177,33 +177,40 @@ export function ProjectsPage() {
           <p className="page-subtitle">选中项目的架构与入口</p>
         </header>
 
-        <div className="arch-panel">
-          <div className="arch-panel-head">
-            <div>
-              <span className="arch-project-name">{selected.name}</span>
-              <p className="arch-project-tagline">{selected.tagline}</p>
+        {!selected ? (
+          <div className="empty-state">
+            <p className="empty-state-title pixel-font">NO PROJECTS YET</p>
+            <p className="empty-state-text">暂无公开项目。这里会在有真实进展时持续更新。</p>
+          </div>
+        ) : (
+          <div className="arch-panel">
+            <div className="arch-panel-head">
+              <div>
+                <span className="arch-project-name">{selected.name}</span>
+                <p className="arch-project-tagline">{selected.tagline}</p>
+              </div>
+              <StatusBadge status={selected.status} />
             </div>
-            <StatusBadge status={selected.status} />
-          </div>
 
-          <div className="arch-diagram-wrap">
-            {selected.id === 'enterprise-agent-platform' ? <AgentArchitecture /> :
-             selected.id === 'distributed-file-transfer' ? <FileTransferArchitecture /> :
-             <GenericArchitecture project={selected} />}
-          </div>
+            <div className="arch-diagram-wrap">
+              {selected.id === 'enterprise-agent-platform' ? <AgentArchitecture /> :
+               selected.id === 'distributed-file-transfer' ? <FileTransferArchitecture /> :
+               <GenericArchitecture project={selected} />}
+            </div>
 
-          <div className="arch-tags">
-            <p className="arch-tags-label pixel-font">TECH STACK</p>
-            <ul className="tag-list">
-              {selected.tags.map((tag) => <li key={tag} className="tag-chip">{tag}</li>)}
-            </ul>
-          </div>
+            <div className="arch-tags">
+              <p className="arch-tags-label pixel-font">TECH STACK</p>
+              <ul className="tag-list">
+                {selected.tags.map((tag) => <li key={tag} className="tag-chip">{tag}</li>)}
+              </ul>
+            </div>
 
-          <div className="detail-entry">
-            <NavLink className="pixel-btn" to={`/projects/${selected.id}`}>查看项目详情 →</NavLink>
-            <span className="detail-entry-note">独立页面，支持直接访问/刷新</span>
+            <div className="detail-entry">
+              <NavLink className="pixel-btn" to={`/projects/${selected.id}`}>查看项目详情 →</NavLink>
+              <span className="detail-entry-note">独立页面，支持直接访问/刷新</span>
+            </div>
           </div>
-        </div>
+        )}
       </section>
     </>
   );

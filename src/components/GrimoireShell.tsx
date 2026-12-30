@@ -1,22 +1,8 @@
 import type { CSSProperties } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NAV_ITEMS } from '../data/nav';
 import { profile } from '../data/profile';
 import '../styles/grimoire.css';
-
-export type NavItem = {
-  key: string;
-  label: string;
-  path: string;
-  index: number;
-};
-
-export const NAV_ITEMS: NavItem[] = [
-  { key: 'workbench', label: '工作台', path: '/workbench', index: 1 },
-  { key: 'projects', label: '项目工坊', path: '/projects', index: 2 },
-  { key: 'research', label: '研究实验', path: '/research', index: 3 },
-  { key: 'opensource', label: '开源协作', path: '/opensource', index: 4 },
-  { key: 'logs', label: '开发日志', path: '/logs', index: 5 },
-];
 
 function isActivePath(current: string, path: string) {
   if (path === '/') return current === '/';
@@ -179,7 +165,7 @@ export function GrimoireShell() {
         <div className={`book-scene ${isOpen ? 'is-open' : 'is-closed'}`}>
           <div className="book-perspective">
             <div className={`book ${isOpen ? 'book-open' : 'book-closed'}`}>
-              <div className={`book-cover ${isOpen ? 'is-hidden' : ''}`} aria-hidden={isOpen}>
+              <div className={`book-cover ${isOpen ? 'is-hidden' : ''}`} aria-hidden={isOpen} inert={isOpen}>
                 <div className="book-cover-leather">
                   <SpineDecor />
                   <CornerGuards />
@@ -207,7 +193,7 @@ export function GrimoireShell() {
                 </div>
               </div>
 
-              <div className={`book-spread ${isOpen ? 'is-visible' : ''}`} aria-hidden={!isOpen}>
+              <div className={`book-spread ${isOpen ? 'is-visible' : ''}`} aria-hidden={!isOpen} inert={!isOpen}>
                 <div className="spread-frame">
                   <div className="spread-spine" aria-hidden="true">
                     <span className="spread-spine-notch" />
@@ -215,7 +201,9 @@ export function GrimoireShell() {
                     <span className="spread-spine-notch" />
                   </div>
                   <div className="spread-pages">
-                    <Outlet />
+                    <div className="page-flip" key={location.pathname}>
+                      <Outlet />
+                    </div>
                   </div>
                 </div>
               </div>
