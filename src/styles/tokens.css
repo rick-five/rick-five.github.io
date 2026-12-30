@@ -1,0 +1,29 @@
+:root {
+  /* Core palette (strict) */
+  --bg-black: #080808;
+  --wood-dark: #17110f;
+  --leather-black: #211719;
+  --page-charcoal: #1a1416;
+  --page-line: #2a2022;
+  --dark-red: #591c20;
+  --crest-red: #b52e32;
+  --highlight-red: #e04444;
+  --bronze: #98745a;
+  --text-white: #e5d8ce;
+
+  /* Derived (from palette only) */
+  --text-muted: #b8a79a;
+  --text-dim: #8a7b71;
+  --shadow-deep: rgba(0, 0, 0, 0.55);
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+
+  /* Typography */
+  --font-pixel: 'Silkscreen', 'Press Start 2P', 'Courier New', monospace;
+  --font-body: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', 'Microsoft YaHei UI', 'PingFang SC', monospace;
+  --font-sans: 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', sans-serif;
+
+  /* Layout */
+  --book-w: min(980px, calc(100vw - 120px));
+  --book-h: min(640px, calc(100vh - 120px));
+  --page-pad: clamp(20px, 3vw, 40px);
+}
