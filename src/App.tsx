@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { GrimoireShell } from './components/GrimoireShell';
-import { AboutPage } from './pages/AboutPage';
-import { ArchivesPage } from './pages/ArchivesPage';
-import { ContactPage } from './pages/ContactPage';
-import { IndexPage } from './pages/IndexPage';
+import { CoverPage } from './pages/CoverPage';
+import { WorkbenchPage } from './pages/WorkbenchPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ResearchPage } from './pages/ResearchPage';
+import { OpenSourcePage } from './pages/OpenSourcePage';
+import { DevLogPage } from './pages/DevLogPage';
 
-const ROUTES = ['/', '/projects', '/archives', '/about', '/contact'] as const;
+const ROUTES = ['/workbench', '/projects', '/research', '/opensource', '/logs'] as const;
 
 function KeyboardNav() {
   const navigate = useNavigate();
@@ -32,7 +34,7 @@ function KeyboardNav() {
       }
 
       const idx = Number(e.key);
-      if (idx >= 1 && idx <= 5) {
+      if (idx >= 1 && idx <= ROUTES.length) {
         const next = ROUTES[idx - 1];
         if (next && location.pathname !== next) navigate(next);
       }
@@ -51,11 +53,16 @@ function RoutedApp() {
       <KeyboardNav />
       <Routes>
         <Route element={<GrimoireShell />}>
-          <Route index element={<IndexPage />} />
+          <Route index element={<CoverPage />} />
+          <Route path="workbench" element={<WorkbenchPage />} />
           <Route path="projects" element={<ProjectsPage />} />
-          <Route path="archives" element={<ArchivesPage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="contact" element={<ContactPage />} />
+          <Route path="projects/:id" element={<ProjectDetailPage />} />
+          <Route path="research" element={<ResearchPage />} />
+          <Route path="opensource" element={<OpenSourcePage />} />
+          <Route path="logs" element={<DevLogPage />} />
+          <Route path="archives" element={<Navigate to="/opensource" replace />} />
+          <Route path="about" element={<Navigate to="/workbench" replace />} />
+          <Route path="contact" element={<Navigate to="/workbench" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

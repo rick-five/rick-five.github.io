@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { profile } from '../data/portfolio';
+import { profile } from '../data/profile';
 import '../styles/grimoire.css';
 
 export type NavItem = {
@@ -11,21 +11,19 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { key: 'index', label: 'INDEX', path: '/', index: 1 },
-  { key: 'projects', label: 'PROJECTS', path: '/projects', index: 2 },
-  { key: 'archives', label: 'ARCHIVES', path: '/archives', index: 3 },
-  { key: 'about', label: 'ABOUT', path: '/about', index: 4 },
-  { key: 'contact', label: 'CONTACT', path: '/contact', index: 5 },
+  { key: 'workbench', label: '工作台', path: '/workbench', index: 1 },
+  { key: 'projects', label: '项目工坊', path: '/projects', index: 2 },
+  { key: 'research', label: '研究实验', path: '/research', index: 3 },
+  { key: 'opensource', label: '开源协作', path: '/opensource', index: 4 },
+  { key: 'logs', label: '开发日志', path: '/logs', index: 5 },
 ];
 
 function isActivePath(current: string, path: string) {
   if (path === '/') return current === '/';
-  return current === path;
+  return current === path || current.startsWith(`${path}/`);
 }
 
 function Crest() {
-  // Original symmetric geometric crest with a subtle "A" built into the structure.
-  // Pixel/line art SVG, red on transparent.
   return (
     <svg
       className="crest-svg"
@@ -37,27 +35,19 @@ function Crest() {
       shapeRendering="crispEdges"
     >
       <g stroke="var(--crest-red)" strokeWidth="2" fill="none">
-        {/* Outer diamond */}
         <polygon points="80,10 150,80 80,150 10,80" />
-        {/* Inner diamond */}
         <polygon points="80,28 132,80 80,132 28,80" />
-        {/* Vertical axis */}
         <line x1="80" y1="28" x2="80" y2="132" />
-        {/* Horizontal axis */}
         <line x1="28" y1="80" x2="132" y2="80" />
-        {/* The "A" form: two legs + crossbar, integrated symmetrically */}
         <polyline points="52,112 80,44 108,112" />
         <line x1="62" y1="90" x2="98" y2="90" />
-        {/* Inner chevrons to suggest pages/edges */}
         <polyline points="60,66 80,52 100,66" />
         <polyline points="60,94 80,108 100,94" />
-        {/* Corner ticks */}
         <line x1="80" y1="10" x2="80" y2="20" />
         <line x1="80" y1="140" x2="80" y2="150" />
         <line x1="10" y1="80" x2="20" y2="80" />
         <line x1="140" y1="80" x2="150" y2="80" />
       </g>
-      {/* Small square nodes (pixel accents) */}
       <g fill="var(--crest-red)">
         <rect x="78" y="8" width="4" height="4" />
         <rect x="78" y="148" width="4" height="4" />
@@ -68,14 +58,12 @@ function Crest() {
         <rect x="50" y="110" width="4" height="4" />
         <rect x="106" y="110" width="4" height="4" />
       </g>
-      {/* Faint inner glow line (muted, not neon) */}
       <polygon points="80,38 122,80 80,122 38,80" fill="none" stroke="var(--dark-red)" strokeWidth="1" />
     </svg>
   );
 }
 
 function CornerGuards() {
-  // Four pixel metal corner guards
   return (
     <>
       <svg className="corner-guard corner-guard-tl" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
@@ -84,7 +72,6 @@ function CornerGuards() {
         <rect x="1" y="1" width="2" height="2" fill="#b08a6a" />
       </svg>
       <svg className="corner-guard corner-guard-tr" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-        <use href="#cg-tr" />
         <path d="M23 1H13v2h8v8h2V1z" fill="var(--bronze)" />
         <path d="M21 3h-6v2h4v4h2V3z" fill="var(--dark-red)" />
         <rect x="21" y="1" width="2" height="2" fill="#b08a6a" />
@@ -124,12 +111,14 @@ function Bookmarks({ vertical = true }: { vertical?: boolean }) {
             key={item.key}
             to={item.path}
             end={item.path === '/'}
-            className={({ isActive }) =>
+            className={() =>
               [
                 'bookmark',
                 `bookmark-${item.key}`,
-                isActive || active ? 'is-active' : '',
-              ].join(' ').trim()
+                active ? 'is-active' : '',
+              ]
+                .join(' ')
+                .trim()
             }
             style={{ ['--bm-index' as string]: i } as CSSProperties}
             aria-label={`${item.label}（快捷键 ${item.index}）`}
@@ -149,10 +138,10 @@ function MobileNav() {
   return (
     <header className="mobile-nav">
       <div className="mobile-brand">
-        <span className="mobile-brand-mark pixel-font" aria-hidden="true">A</span>
+        <span className="mobile-brand-mark pixel-font" aria-hidden="true">R</span>
         <div className="mobile-brand-text">
-          <span className="mobile-brand-title pixel-font">THE GRIMOIRE</span>
-          <span className="mobile-brand-sub">{profile.nameEn}</span>
+          <span className="mobile-brand-title pixel-font">{profile.name}</span>
+          <span className="mobile-brand-sub">{profile.title}</span>
         </div>
       </div>
       <nav className="mobile-tabs" aria-label="主导航">
@@ -190,7 +179,6 @@ export function GrimoireShell() {
         <div className={`book-scene ${isOpen ? 'is-open' : 'is-closed'}`}>
           <div className="book-perspective">
             <div className={`book ${isOpen ? 'book-open' : 'book-closed'}`}>
-              {/* CLOSED COVER */}
               <div className={`book-cover ${isOpen ? 'is-hidden' : ''}`} aria-hidden={isOpen}>
                 <div className="book-cover-leather">
                   <SpineDecor />
@@ -201,24 +189,24 @@ export function GrimoireShell() {
                       <span className="cover-top-diamond" />
                       <span />
                     </div>
-                    <p className="cover-kicker pixel-font">THE</p>
-                    <h1 className="cover-title pixel-font">GRIMOIRE</h1>
+                    <p className="cover-kicker pixel-font">PERSONAL DEV WORKBENCH</p>
+                    <h1 className="cover-title pixel-font">{profile.name}</h1>
+                    <p className="cover-subtitle-zh">{profile.title}</p>
                     <div className="cover-crest-wrap">
                       <Crest />
                     </div>
-                    <p className="cover-subtitle">{profile.title}</p>
+                    <p className="cover-subtitle">{profile.tagline}</p>
                     <div className="cover-author-block">
                       <span className="cover-rule-line" aria-hidden="true" />
-                      <p className="cover-author pixel-font">{profile.nameEn}</p>
+                      <p className="cover-author">{profile.tags.join(' · ')}</p>
                       <span className="cover-rule-line" aria-hidden="true" />
                     </div>
-                    <p className="cover-role">{profile.roleLine}</p>
+                    <p className="cover-role">{profile.intro}</p>
                   </div>
                   <div className="cover-spine-edge" aria-hidden="true" />
                 </div>
               </div>
 
-              {/* OPEN SPREAD */}
               <div className={`book-spread ${isOpen ? 'is-visible' : ''}`} aria-hidden={!isOpen}>
                 <div className="spread-frame">
                   <div className="spread-spine" aria-hidden="true">
@@ -232,29 +220,30 @@ export function GrimoireShell() {
                 </div>
               </div>
 
-              {/* Desktop bookmarks attached to book */}
               <div className="desktop-bookmarks">
                 <Bookmarks vertical />
               </div>
             </div>
           </div>
 
-          {/* Index hint below book */}
           {!isOpen && (
-            <p className="index-hint pixel-font">
-              <span className="index-hint-arrow" aria-hidden="true">▸</span>
-              SELECT A BOOKMARK TO OPEN
-              <span className="index-hint-arrow" aria-hidden="true">◂</span>
-            </p>
+            <div className="index-hint-wrap">
+              <NavLink to="/workbench" className="index-enter pixel-font">
+                <span className="index-hint-arrow" aria-hidden="true">▸</span>
+                进入工作台
+                <span className="index-hint-arrow" aria-hidden="true">◂</span>
+              </NavLink>
+              <p className="index-hint-sub">或选择右侧书签打开对应页面</p>
+            </div>
           )}
         </div>
       </main>
 
       <footer className="site-footer">
-        <span className="site-footer-left pixel-font">© 2026 {profile.nameEn}</span>
+        <span className="site-footer-left pixel-font">© 2026 {profile.name}</span>
         <span className="site-footer-right">
-          <span className="footer-hint"><kbd>ESC</kbd> INDEX</span>
-          <span className="footer-hint"><kbd>1</kbd>-<kbd>5</kbd> NAV</span>
+          <span className="footer-hint"><kbd>ESC</kbd> 封面</span>
+          <span className="footer-hint"><kbd>1</kbd>-<kbd>5</kbd> 导航</span>
         </span>
       </footer>
     </div>

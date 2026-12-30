@@ -18,7 +18,7 @@
   --shadow-soft: rgba(0, 0, 0, 0.3);
 
   /* Typography */
-  --font-pixel: 'Silkscreen', 'Press Start 2P', 'Courier New', monospace;
+  --font-pixel: 'Silkscreen', 'Press Start 2P', 'Zpix', 'Fusion Pixel 12px M latin', 'Microsoft YaHei UI', 'PingFang SC', monospace;
   --font-body: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', 'Microsoft YaHei UI', 'PingFang SC', monospace;
   --font-sans: 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', sans-serif;
 
